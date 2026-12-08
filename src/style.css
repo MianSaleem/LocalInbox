@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/forms';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@font-face {
+  font-family: 'Oxygen';
+  font-style: normal;
+  font-weight: 300;
+  src: local(''), url('./fonts/oxygen-v10-latin-300.woff2') format('woff2'), url('./fonts/oxygen-v10-latin-300.woff') format('woff');
+}
+@font-face {
+  font-family: 'Oxygen';
+  font-style: normal;
+  font-weight: 400;
+  src: local(''), url('./fonts/oxygen-v10-latin-regular.woff2') format('woff2'), url('./fonts/oxygen-v10-latin-regular.woff') format('woff');
+}
+@font-face {
+  font-family: 'Oxygen';
+  font-style: normal;
+  font-weight: 700;
+  src: local(''), url('./fonts/oxygen-v10-latin-700.woff2') format('woff2'), url('./fonts/oxygen-v10-latin-700.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'PT Mono';
+  font-style: normal;
+  font-weight: 400;
+  src: local(''), url('./fonts/pt-mono-v8-latin-regular.woff2') format('woff2'), url('./fonts/pt-mono-v8-latin-regular.woff') format('woff');
+}
+
+.dark {
+  filter: invert(0.98) hue-rotate(180deg);
+}
+.dark img,
+.dark svg {
+  filter: invert(0) hue-rotate(0deg) !important;
+}
+body {
+  @apply bg-gray-100 overflow-hidden select-none font-sans;
+}
+code,
+pre {
+  font-family: 'Oxygen', 'PT Mono', monospace;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+.scroll::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+::-webkit-scrollbar-track:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+.scroll::-webkit-scrollbar-track:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+::-webkit-scrollbar-thumb {
+  background: #a3a3a3;
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: #a3a3a3;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #737373;
+}
+.scroll::-webkit-scrollbar-thumb:hover {
+  background: #737373;
+}
+:focus {
+  @apply outline-hidden;
+}

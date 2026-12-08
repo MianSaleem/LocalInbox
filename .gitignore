@@ -1,0 +1,7 @@
+/node_modules/
+/public/build/
+/dist
+/target
+/target/rust-analyzer/*
+
+.DS_Store

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LocalInbox</title>
+    <script>
+      let mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function updateTheme(savedTheme) {
+        let theme = 'system';
+        try {
+          if (!savedTheme) {
+            savedTheme = window.localStorage.theme;
+          }
+          if (savedTheme === 'dark') {
+            theme = 'dark';
+            document.documentElement.classList.add('dark');
+          } else if (savedTheme === 'light') {
+            theme = 'light';
+            document.documentElement.classList.remove('dark');
+          } else if (mediaQuery.matches) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch {
+          theme = 'light';
+          document.documentElement.classList.remove('dark');
+        }
+        return theme;
+      }
+
+      document.documentElement.setAttribute('data-theme', updateTheme());
+
+      new MutationObserver(([{ oldValue }]) => {
+        let newValue = document.documentElement.getAttribute('data-theme');
+        if (newValue !== oldValue) {
+          try {
+            window.localStorage.setItem('theme', newValue);
+          } catch {}
+          updateTheme(newValue);
+        }
+      }).observe(document.documentElement, { attributeFilter: ['data-theme'], attributeOldValue: true });
+
+      mediaQuery.addEventListener('change', updateTheme);
+      window.addEventListener('storage', updateTheme);
+    </script>
+  </head>
+
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
