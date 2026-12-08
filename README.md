@@ -10,6 +10,12 @@ LocalInbox exposes an SMTP server and catches the outgoing emails from your appl
 
 Point your app at `127.0.0.1:2525` (no username, password or encryption) and every message shows up in LocalInbox: rendered HTML, plain text, source, raw MIME, headers, a link checker and an optional spam score. Nothing is delivered to a real inbox.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshot-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/screenshot-light.webp">
+  <img alt="LocalInbox showing a captured email in the HTML preview" src=".github/assets/screenshot-light.webp">
+</picture>
+
 ## Download
 
 Installers for macOS, Windows and Linux are on [GitHub Releases](https://github.com/MianSaleem/LocalInbox/releases/latest) and [localinbox.top](https://localinbox.top). Installed copies update themselves.
@@ -24,6 +30,8 @@ pnpm tauri dev      # run the app
 pnpm check          # svelte-check
 pnpm build          # build the frontend only
 ```
+
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Releasing
 
