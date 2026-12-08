@@ -16,7 +16,6 @@
 
   let tabs = $state([]);
   let mails = [];
-  let width = $state(500);
   let height = $state(400);
   let tab = $state('HTML');
   let iframe = true;
@@ -65,7 +64,6 @@
 
   function setContentSize() {
     if ($_state.emailIndex && document.getElementById('emailContent')) {
-      width = document.getElementById('emailContent').parentElement.clientWidth;
       height =
         document.body.clientHeight -
         document.getElementById('emailHeader').offsetHeight -
@@ -578,7 +576,7 @@
             <div
               class="scroll"
               id="emailContent"
-              style="margin: 0; padding: 0; width: {width}px; height: {height}px; min-width: {width}px; min-height: {height}px; overflow-x: hidden; overflow-y: auto;"
+              style="margin: 0; padding: 0; width: 100%; height: {height}px; min-height: {height}px; overflow-x: hidden; overflow-y: auto;"
             >
               <!-- :class="tab == 'HTML' ? 'overflow-hidden' : 'overflow-x-hidden overflow-y-auto'"
           :style="{ height: height + 'px', width: width + 'px', minWidth: width + 'px', minHeight: height + 'px' }" -->
@@ -588,12 +586,12 @@
                     <!-- :srcdoc="email?.html" -->
                     <iframe
                       title="Email"
-                      class="scroll"
+                      class="scroll block"
                       scrolling="yes"
                       frameBorder="0"
                       id="previewIframe"
                       src={mailToBlob($_email?.html)}
-                      style="margin: 0; padding: 0; width: {width}px; height: {height}px; min-width: {width}px; min-height: {height}px; overflow-x: hidden; overflow-y: auto;"></iframe>
+                      style="margin: 0; padding: 0; width: 100%; height: {height}px; min-height: {height}px; overflow-x: hidden; overflow-y: auto;"></iframe>
                   </div>
                 {:else if tab == 'Attachments'}
                   <div class="whitespace-pre-wrap p-2 text-sm font-sans text-gray-600">

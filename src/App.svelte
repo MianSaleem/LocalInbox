@@ -359,17 +359,15 @@
 <div>
   <div id="titlebar" class="w-full bg-white select-none fixed top-0 z-50 {$_state.is_win_active ? '' : 'opacity-70'}">
     <div class="flex items-center {$_state.is_mac ? 'justify-between' : ''} bg-white text-gray-900 border-b">
-      {#if $_state.is_mac}
-        <div class="transition-all {$_state.is_fullscreen ? 'w-0' : 'w-20'}"></div>
-      {:else}
+      {#if !$_state.is_mac}
         <AppMenu />
       {/if}
       <div
         data-tauri-drag-region
         style="-webkit-app-region: drag"
         class="{$_state.is_mac
-          ? 'h-8 justify-start text-center'
-          : 'h-8'} flex-1 px-2 flex items-center cursor-default text-sm font-bold antialiased tracking-wide text-gray-900 grow"
+          ? `h-8 justify-start text-center pr-2 transition-all ${$_state.is_fullscreen ? 'pl-2' : 'pl-20'}`
+          : 'h-8 px-2'} flex-1 flex items-center cursor-default text-sm font-bold antialiased tracking-wide text-gray-900 grow"
       >
         {#if !loading}
           {#if router.location == '/' || router.location == '/inbox'}
