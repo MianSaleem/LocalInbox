@@ -68,7 +68,7 @@
     "shell": { "open": true },
     "updater": {
       "endpoints": ["https://github.com/MianSaleem/LocalInbox/releases/latest/download/latest.json"],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQxMTZDM0I4QkMzMTQ3RjAKUldUd1J6Rzh1TU1XMFk1UzQ0SE5KUUtQZ0dicVpKUlR2VTdBc0YySGNBRjkvNXpvTUErVy92VVgK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZBNDJCQzAwMEM0OTQ4ODYKUldTR1NFa01BTHhDYW9MUnQ3eEJHM3FYTk1iOTlNN0hIVnpiK0VzN0V1ZVlnZFEvb2RwOG8yaDEK",
       "windows": {
         "installerArgs": []
       }
