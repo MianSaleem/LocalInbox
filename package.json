@@ -2,6 +2,7 @@
   "name": "localinbox",
   "private": true,
   "version": "0.1.22",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

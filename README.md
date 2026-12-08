@@ -37,3 +37,7 @@ The workflow needs the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KE
 ## Website
 
 The site at [localinbox.top](https://localinbox.top) lives in [`website/`](website/) and is deployed to GitHub Pages by `.github/workflows/website.yml`.
+
+## License
+
+[MIT](LICENSE) © Tecdiary
