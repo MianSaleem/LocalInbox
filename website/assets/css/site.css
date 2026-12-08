@@ -38,6 +38,7 @@
   --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 12px 32px -12px rgb(16 24 40 / 18%);
   --radius: 14px;
   --wrap: 1120px;
+  --waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48' viewBox='0 0 240 48'%3E%3Cpath d='M0 24C40 8 80 8 120 24S200 40 240 24' fill='none' stroke='%23000' stroke-width='0.5'/%3E%3C/svg%3E");
   --font: 'Oxygen', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: 'PT Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light;
@@ -160,13 +161,17 @@ kbd {
   position: sticky;
   top: 0;
   z-index: 50;
+  /* Transparent at the top so the hero background shows through; solid once scrolled. */
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.site-header.scrolled {
   background: color-mix(in srgb, var(--bg) 85%, transparent);
   backdrop-filter: saturate(1.4) blur(12px);
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
-}
-.site-header.scrolled {
   border-bottom-color: var(--line);
 }
 .site-header .wrap {
@@ -273,7 +278,10 @@ kbd {
   font: 700 16px/1 var(--font);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
 }
 .btn:hover {
   text-decoration: none;
@@ -304,8 +312,43 @@ kbd {
 /* ---------- hero ---------- */
 
 .hero {
+  position: relative;
+  isolation: isolate;
   padding: 72px 0 40px;
   text-align: center;
+}
+/* Soft colour glows behind the headline. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -64px 0 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 36% at 26% 4%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%),
+    radial-gradient(38% 34% at 76% 8%, color-mix(in srgb, #a855f7 20%, transparent), transparent 72%),
+    radial-gradient(44% 28% at 52% 48%, color-mix(in srgb, #14b8a6 12%, transparent), transparent 72%);
+}
+/* Faint flowing wave lines, fading out at the edges. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: -64px 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--ink) 9%, transparent);
+  -webkit-mask-image: var(--waves), radial-gradient(ellipse 75% 65% at 50% 20%, #000 30%, transparent 78%);
+  -webkit-mask-size:
+    240px 48px,
+    100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-image: var(--waves), radial-gradient(ellipse 75% 65% at 50% 20%, #000 30%, transparent 78%);
+  mask-size:
+    240px 48px,
+    100% 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
 }
 .eyebrow {
   display: inline-flex;
@@ -561,7 +604,7 @@ kbd {
 .email .foot {
   margin-top: 18px;
   font-size: 11px;
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 @media (max-width: 760px) {
@@ -887,6 +930,13 @@ section {
   color: var(--muted);
   font-size: 14px;
 }
+.release-line a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.release-line a:hover {
+  text-decoration-thickness: 2px;
+}
 
 /* ---------- FAQ ---------- */
 
@@ -957,7 +1007,9 @@ section {
 .js .reveal {
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
 }
 .js .reveal.in {
   opacity: 1;
