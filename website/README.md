@@ -11,7 +11,8 @@ website/
     ├── css/site.css    light and dark theme from the same variables
     ├── js/site.js      theme toggle, framework tabs, copy buttons, OS detection, live release links
     ├── fonts/          Oxygen and PT Mono, the same fonts the app uses
-    └── icons/          favicon.svg (the paper-plane mark) and PNG app icons
+    ├── icons/          favicon.svg (the paper-plane mark) and PNG app icons
+    └── og-image.png    1200×630 social share card, rendered from scripts/og-image.html
 ```
 
 ## Preview locally
