@@ -26,7 +26,7 @@ struct Payload {
 
 #[derive(Clone, Debug)]
 struct MyHandler {
-  mime: Vec<String>,
+  mime: Vec<u8>,
   window: Window,
 }
 
@@ -45,13 +45,12 @@ impl Handler for MyHandler {
   }
 
   fn data(&mut self, buf: &[u8]) -> std::io::Result<()> {
-    self.mime.push(String::from_utf8(Vec::from(buf)).unwrap());
+    self.mime.extend_from_slice(buf);
     Ok(())
   }
 
   fn data_end(&mut self) -> Response {
-    let mime = self.mime.join("");
-    self::parse(mime.clone(), self.window.clone());
+    self::parse(&self.mime, self.window.clone());
     // Clear so a subsequent message on the same connection starts fresh.
     self.mime.clear();
     OK
@@ -94,9 +93,9 @@ pub async fn start_smtp_server(address: Option<String>, window: tauri::Window) -
   None
 }
 
-pub fn parse(mime: String, window: Window) {
+pub fn parse(mime: &[u8], window: Window) {
   let mut payload = Payload {
-    mime: mime.clone(),
+    mime: String::from_utf8_lossy(mime).into_owned(),
     headers: vec![],
     attachments: vec![],
     subject: "".to_string(),
@@ -109,7 +108,7 @@ pub fn parse(mime: String, window: Window) {
     html: "".to_string(),
   };
 
-  let parsed = parse_mail(mime.as_ref()).unwrap();
+  let parsed = parse_mail(mime).unwrap();
   // println!("parsed: {:?}", parsed);
   for header in parsed.headers.iter() {
     payload.headers.push((header.get_key(), header.get_value()));
@@ -138,7 +137,15 @@ pub fn parse(mime: String, window: Window) {
 
   let mut add_body_part = |x: ParsedMail| {
     if x.get_content_disposition().disposition == DispositionType::Attachment {
-      let filename = String::from(x.get_content_disposition().params.get("filename").unwrap());
+      // The filename is optional; fall back to the Content-Type name, then a generic one.
+      let filename = x
+        .get_content_disposition()
+        .params
+        .get("filename")
+        .or_else(|| x.ctype.params.get("name"))
+        .filter(|name| !name.is_empty())
+        .cloned()
+        .unwrap_or_else(|| format!("attachment-{}", payload.attachments.len() + 1));
       // println!("filepath: {:?}", &filename);
       let file_data = x.get_body_raw().unwrap();
       payload.attachments.push((filename, file_data));

@@ -216,13 +216,21 @@
 
     listen('mail-received', async res => {
       let payload = res.payload;
+      let key = ulid();
       if (res.payload.attachments && res.payload.attachments.length) {
         let attachments = [];
-        for (const attachment of res.payload.attachments) {
-          if (attachment[0]) {
-            let path = attachmentPath + attachment[0];
-            await writeFile(path, attachment[1]).then().catch();
-            attachments.push({ name: attachment[0], path });
+        for (const [index, [name, bytes]] of res.payload.attachments.entries()) {
+          // Prefix with the email key so same-named files from other emails are not overwritten,
+          // and strip characters that are not valid in a file name.
+          let path = `${attachmentPath}${key}-${index}-${name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')}`;
+          try {
+            // Must be a Uint8Array: a plain array is sent as the text "37,80,68,..."
+            await writeFile(path, new Uint8Array(bytes));
+            attachments.push({ name, path });
+          } catch (error) {
+            // Never lose the email because an attachment could not be written.
+            console.error('Error writing attachment:', name, error);
+            notifications.info(`Failed to save attachment: ${name}`);
           }
         }
         res.payload.attachments = attachments;
@@ -231,7 +239,6 @@
       if (arr) {
         res.payload.to = arr[1];
       }
-      let key = ulid();
       let file_name = emailsPath + key + '.eml';
       let eml = { ...res.payload, key, seen: false, spam_score: '', spam_rules: [], path: file_name };
       _emails.update(emails => [eml, ...emails]);
