@@ -164,6 +164,9 @@
         },
         {
           "path": "$APPLOG/**"
+        },
+        {
+          "path": "$APPDATA/attachments/**"
         }
       ]
     },

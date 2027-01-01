@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { link } from 'svelte-spa-router';
   import Loading from '@shared/Loading.svelte';
-  import { openNative } from '@helpers/helpers';
+  import { openAttachment } from '@helpers/helpers';
   import { _state, _emails, _online } from '@stores/AppState';
 
   let total = $state(0);
@@ -83,11 +83,11 @@
               <div class="ml-4 shrink-0">
                 <button
                   type="button"
-                  onclick={() => openNative(a.path)}
+                  onclick={() => openAttachment(a.path)}
                   class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-bold rounded-sm shadow-xs text-white bg-blue-600 hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                   >Open</button
                 >
-                <!-- <button on:click={() => openNative(a.path)} class="bold text-blue-600 hover:text-blue-500">Open</button> -->
+                <!-- <button on:click={() => openAttachment(a.path)} class="bold text-blue-600 hover:text-blue-500">Open</button> -->
               </div>
             </div>
           </li>

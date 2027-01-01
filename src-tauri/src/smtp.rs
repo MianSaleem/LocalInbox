@@ -135,42 +135,10 @@ pub fn parse(mime: &[u8], window: Window) {
     }
   }
 
-  let mut add_body_part = |x: ParsedMail| {
-    if x.get_content_disposition().disposition == DispositionType::Attachment {
-      // The filename is optional; fall back to the Content-Type name, then a generic one.
-      let filename = x
-        .get_content_disposition()
-        .params
-        .get("filename")
-        .or_else(|| x.ctype.params.get("name"))
-        .filter(|name| !name.is_empty())
-        .cloned()
-        .unwrap_or_else(|| format!("attachment-{}", payload.attachments.len() + 1));
-      // println!("filepath: {:?}", &filename);
-      let file_data = x.get_body_raw().unwrap();
-      payload.attachments.push((filename, file_data));
-    } else {
-      if x.ctype.mimetype == "text/plain" {
-        payload.text = x.get_body().unwrap();
-      } else if x.ctype.mimetype == "text/html" {
-        payload.html = x.get_body().unwrap();
-      }
-      payload.html = x.get_body().unwrap();
-    }
-  };
-
-  if parsed.subparts.is_empty() {
-    add_body_part(parsed);
-  } else {
-    for subpart in parsed.subparts.into_iter() {
-      if subpart.subparts.is_empty() {
-        add_body_part(subpart);
-      } else {
-        for subpart in subpart.subparts.into_iter() {
-          add_body_part(subpart);
-        }
-      }
-    }
+  add_part(&parsed, &mut payload);
+  // Plain text emails are shown in the HTML view too.
+  if payload.html.is_empty() {
+    payload.html = payload.text.clone();
   }
 
   // let res = Notification::new("Message")
@@ -184,4 +152,41 @@ pub fn parse(mime: &[u8], window: Window) {
   // }
 
   let _ = window.emit("mail-received", payload);
+}
+
+/// Walks the MIME tree at any depth, collecting the text and HTML bodies and the attachments.
+fn add_part(part: &ParsedMail, payload: &mut Payload) {
+  if part.ctype.mimetype.starts_with("multipart/") {
+    for subpart in &part.subparts {
+      add_part(subpart, payload);
+    }
+    return;
+  }
+
+  let disposition = part.get_content_disposition();
+  let filename = disposition.params.get("filename");
+  let is_body = disposition.disposition != DispositionType::Attachment && filename.is_none();
+
+  match part.ctype.mimetype.as_str() {
+    "text/plain" if is_body => payload.text.push_str(&decoded(part.get_body())),
+    "text/html" if is_body => payload.html.push_str(&decoded(part.get_body())),
+    // Everything else, inline images included, is kept as an attachment.
+    _ => {
+      // The filename is optional; fall back to the Content-Type name, then a generic one.
+      let filename = filename
+        .or_else(|| part.ctype.params.get("name"))
+        .filter(|name| !name.is_empty())
+        .cloned()
+        .unwrap_or_else(|| format!("attachment-{}", payload.attachments.len() + 1));
+      payload.attachments.push((filename, decoded(part.get_body_raw())));
+    }
+  }
+}
+
+/// A part that cannot be decoded is left empty rather than losing the whole email.
+fn decoded<T: Default>(body: Result<T, MailParseError>) -> T {
+  body.unwrap_or_else(|err| {
+    error!("Failed to decode email part: {:?}", err);
+    T::default()
+  })
 }

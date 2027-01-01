@@ -12,7 +12,7 @@
   import { notifications } from '@stores/Notifications';
   import { clickOutside } from '@helpers/clickOutside.js';
   import { _state, _emails, _email, _online } from '@stores/AppState';
-  import { openNative, saveEmail, removeEmail } from '@helpers/helpers';
+  import { openNative, openAttachment, saveEmail, removeEmail } from '@helpers/helpers';
 
   let tabs = $state([]);
   let mails = [];
@@ -617,7 +617,7 @@
                               <span class="ml-2 flex-1 w-0 truncate"> {a.name}</span>
                             </div>
                             <div class="ml-4 shrink-0">
-                              <button onclick={() => openNative(a.path)} class="bold text-indigo-600 hover:text-indigo-500">Open</button>
+                              <button onclick={() => openAttachment(a.path)} class="bold text-indigo-600 hover:text-indigo-500">Open</button>
                             </div>
                           </li>
                         {/each}

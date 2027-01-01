@@ -60,6 +60,16 @@ export async function openNative(page) {
   await open(page);
 }
 
+// The shell plugin's open() only accepts http(s), mailto and tel links, so files need openPath().
+export async function openAttachment(path) {
+  try {
+    await openPath(path);
+  } catch (error) {
+    console.error('Error opening attachment:', path, error);
+    notifications.info(`Failed to open attachment: ${error}`);
+  }
+}
+
 export async function openLogs() {
   let dataDirPath = await appLogDir().catch(console.log);
   if (dataDirPath) {
