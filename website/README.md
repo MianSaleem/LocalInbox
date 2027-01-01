@@ -5,6 +5,7 @@ Static site for [localinbox.top](https://localinbox.top). Plain HTML, CSS and Ja
 ```
 website/
 ├── index.html          landing page (features, setup, download, FAQ)
+├── changelog/index.html   what changed in each release
 ├── 404.html
 ├── favicon.ico  robots.txt  sitemap.xml  site.webmanifest
 └── assets/
@@ -33,6 +34,10 @@ One-time setup:
 2. Set the custom domain to `localinbox.top` in the same screen, add the DNS records GitHub shows you, then tick **Enforce HTTPS**.
 
 Paths are root-relative, so the site has to be served from a domain root. It won't work at `<user>.github.io/<repo>/` without the custom domain.
+
+## Changelog
+
+`changelog/index.html` is written by hand. When you publish a release, rename the "Coming next" entry to the version, set its `id` to the tag (for example `v0.1.26`, which the home page links to), add the date and the GitHub link, and remove the "Not released yet" tag.
 
 ## Downloads
 

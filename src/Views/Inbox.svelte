@@ -28,6 +28,19 @@
   let forwarding = $state(false);
   let showHeader = $state(false);
   let showMobileMenu = $state(false);
+  let deleting = $state(false);
+  const MIN_LIST_WIDTH = 200;
+  // Space always left for the sidebar and the email itself.
+  const MIN_READER_WIDTH = 400;
+  // null keeps the default responsive width until the user resizes the list.
+  let listWidth = $state(Number(localStorage.getItem('listWidth')) || null);
+  let resizing = $state(false);
+  /** @type {HTMLElement | undefined} */
+  let listEl = $state();
+  // Keys ticked for bulk delete. Not `email.selected`, which marks opened emails and is saved to disk.
+  let checkedKeys = $state([]);
+  let checkedEmails = $derived($_emails.filter(e => checkedKeys.includes(e.key)));
+  let allChecked = $derived($_emails.length > 0 && checkedEmails.length === $_emails.length);
 
   $effect(() => {
     if ($_email && $_email.key) {
@@ -200,6 +213,84 @@
   }
 
   async function forwardEmail() {}
+
+  function setListWidth(width) {
+    const max = Math.max(MIN_LIST_WIDTH, window.innerWidth - MIN_READER_WIDTH);
+    listWidth = Math.round(Math.min(Math.max(width, MIN_LIST_WIDTH), max));
+  }
+
+  function saveListWidth() {
+    if (listWidth) {
+      localStorage.setItem('listWidth', String(listWidth));
+    }
+  }
+
+  function resetListWidth() {
+    listWidth = null;
+    localStorage.removeItem('listWidth');
+  }
+
+  function startResize(e) {
+    if (e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    // Capture the pointer, otherwise the email preview iframe swallows the move events.
+    e.currentTarget.setPointerCapture(e.pointerId);
+    resizing = true;
+  }
+
+  function resizeList(e) {
+    if (resizing) {
+      setListWidth(e.clientX - listEl.getBoundingClientRect().left);
+    }
+  }
+
+  function stopResize() {
+    if (resizing) {
+      resizing = false;
+      saveListWidth();
+    }
+  }
+
+  function resizeWithKeys(e) {
+    const step = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0;
+    if (step) {
+      e.preventDefault();
+      setListWidth(listEl.offsetWidth + step);
+      saveListWidth();
+    }
+  }
+
+  function toggleChecked(key) {
+    checkedKeys = checkedKeys.includes(key) ? checkedKeys.filter(k => k !== key) : [...checkedKeys, key];
+  }
+
+  function toggleAllChecked() {
+    checkedKeys = allChecked ? [] : $_emails.map(e => e.key);
+  }
+
+  async function deleteChecked() {
+    const keys = checkedEmails.map(e => e.key);
+    if (deleting || !keys.length) {
+      return;
+    }
+    deleting = true;
+    try {
+      if (keys.includes($_state.emailIndex)) {
+        _email.set({});
+        _state.update(s => ({ ...s, emailIndex: null }));
+        localStorage.removeItem('emailIndex');
+      }
+      for (const key of keys) {
+        await removeEmail(key);
+      }
+      checkedKeys = checkedKeys.filter(k => !keys.includes(k));
+      notifications.success('Success!', keys.length === 1 ? 'Email has been deleted.' : `${keys.length} emails have been deleted.`);
+    } finally {
+      deleting = false;
+    }
+  }
 
   async function deleteEmail(index) {
     index = index || $_state.emailIndex;
@@ -842,7 +933,30 @@
 
     <!-- Email list-->
     <aside class="block bg-white border-r border-gray-200 shrink-0 order-first">
-      <div class="h-full relative flex flex-col w-64 xl:w-80 2xl:w-96 bg-gray-100 transition-all">
+      <div
+        bind:this={listEl}
+        class="h-full relative flex flex-col bg-gray-100 {listWidth ? '' : 'w-64 xl:w-80 2xl:w-96'}"
+        style={listWidth ? `width: ${listWidth}px; max-width: max(${MIN_LIST_WIDTH}px, calc(100vw - ${MIN_READER_WIDTH}px))` : ''}
+      >
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+        <div
+          role="separator"
+          tabindex="0"
+          aria-orientation="vertical"
+          aria-label="Resize email list"
+          aria-valuemin={MIN_LIST_WIDTH}
+          aria-valuenow={listWidth ?? undefined}
+          title="Drag to resize, double-click to reset"
+          onpointerdown={startResize}
+          onpointermove={resizeList}
+          onpointerup={stopResize}
+          onlostpointercapture={stopResize}
+          ondblclick={resetListWidth}
+          onkeydown={resizeWithKeys}
+          class="absolute inset-y-0 -right-1.5 w-2 z-10 cursor-col-resize touch-none select-none hover:bg-indigo-500/40 focus:outline-hidden focus-visible:bg-indigo-500/40 {resizing
+            ? 'bg-indigo-500/40'
+            : ''}"
+        ></div>
         <!-- <div class="shrink-0">
           <div class="px-4 py-3 bg-white flex flex-col justify-center border-b border-gray-200">
             <div class="flex items-baseline justify-between space-x-3">
@@ -858,6 +972,42 @@
             </div>
           </div>
         </div> -->
+        <div class="shrink-0 h-10 pl-3 pr-2 bg-white border-b border-gray-200 flex items-center justify-between">
+          <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={allChecked}
+              indeterminate={checkedEmails.length > 0 && !allChecked}
+              onchange={toggleAllChecked}
+              class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+            />
+            {checkedEmails.length ? `${checkedEmails.length} selected` : 'Select all'}
+          </label>
+          {#if checkedEmails.length}
+            <Confirm
+              confirmText={checkedEmails.length === 1 ? 'Yes, delete 1 email' : `Yes, delete ${checkedEmails.length} emails`}
+              cancelText="No"
+            >
+              {#snippet children(confirmThis)}
+                <button
+                  type="button"
+                  aria-label="Delete selected emails"
+                  disabled={deleting}
+                  onclick={() => confirmThis(deleteChecked)}
+                  class="flex items-center justify-center text-gray-700 rounded-full h-8 w-8 hover:bg-red-500 hover:text-white disabled:opacity-50"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
+                  </svg>
+                </button>
+              {/snippet}
+            </Confirm>
+          {/if}
+        </div>
         <nav
           aria-label="Message list"
           class="bg-white min-h-0 flex-1 overflow-y-auto"
@@ -865,13 +1015,22 @@
         >
           <div class="border-b border-gray-200 divide-y divide-gray-200">
             {#each $_emails as email}
-              <div class="relative bg-white hover:bg-cyan-50 focus-within:bg-cyan-100 {email.selected ? 'bg-cyan-100' : ''}">
+              <div class="relative flex items-stretch {email.key == $_state.emailIndex ? 'bg-blue-50' : 'bg-white hover:bg-cyan-50'}">
+                <label class="flex items-center pl-3 pr-1 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    aria-label="Select {email.subject || 'email'}"
+                    checked={checkedKeys.includes(email.key)}
+                    onchange={() => toggleChecked(email.key)}
+                    class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                  />
+                </label>
                 <button
                   type="button"
                   onclick={() => selectMail(email)}
-                  class="relative block text-left w-full py-4 px-2 focus:outline-hidden {email.key == $_state.emailIndex
-                    ? 'bg-blue-50 cursor-default'
-                    : 'hover:bg-cyan-50 bg-white cursor-pointer'}"
+                  class="relative block text-left min-w-0 flex-1 py-4 px-2 focus:outline-hidden {email.key == $_state.emailIndex
+                    ? 'cursor-default'
+                    : 'cursor-pointer'}"
                 >
                   <div class="flex justify-between items-center space-x-3">
                     <div class="min-w-0 flex-1 flex items-start">

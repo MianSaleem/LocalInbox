@@ -1,13 +1,11 @@
 <script>
   import { platform } from '@tauri-apps/plugin-os';
-  import { exit, relaunch } from '@tauri-apps/plugin-process';
+  import { exit } from '@tauri-apps/plugin-process';
   import { invoke } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
-  import { getVersion } from '@tauri-apps/api/app';
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import { register } from '@tauri-apps/plugin-global-shortcut';
   import { appDataDir, sep } from '@tauri-apps/api/path';
-  import { check } from '@tauri-apps/plugin-updater';
   import { writeFile, mkdir, readDir, readTextFile, BaseDirectory } from '@tauri-apps/plugin-fs';
 
   const appWindow = getCurrentWindow();
@@ -35,9 +33,6 @@
   let permissionGranted;
   let empty_inbox = $state(false);
   let platformName = null;
-  let version = null;
-  let updateData = {};
-  let confirmUpdate = false;
   let items = [
     {
       name: 'Inbox',
@@ -149,12 +144,10 @@
     listen('change-page', async res => {
       if (res.payload == 'settings') {
         push('/settings');
-      } else if (res.payload == 'check_update') {
-        await checkUpdateNow();
       } else if (res.payload == 'empty_inbox') {
         empty_inbox = true;
         // _state.update(s => ({ ...s, empty_inbox: true }));
-      } else if (res.payload == 'about') {
+      } else if (res.payload == 'about' || res.payload == 'check_update') {
         _state.update(s => ({ ...s, about: true }));
       } else if (res.payload == 'attachments') {
         push('/attachments');
@@ -310,35 +303,6 @@
       }
     });
   });
-
-  async function checkUpdateNow() {
-    if (updateData.new) {
-      confirmUpdate = true;
-    } else if (updateData.current) {
-      notifications.info('You are using the latest version.');
-      return true;
-    }
-    const update = await check()
-      .then(res => res)
-      .catch(error => notifications.error('Error!', error.toString()));
-    if (update && update.available) {
-      updateData.current = await getVersion();
-      updateData.new = { version: update.version, date: update.date, body: update.body };
-      confirmUpdate = true;
-    } else if (update) {
-      notifications.info('You are using the latest version.');
-    }
-  }
-
-  async function installUpdateNow() {
-    confirmUpdate = false;
-    notifications.info('Downloading the latest version & update will start once download completed.');
-    const update = await check();
-    if (update && update.available) {
-      await update.downloadAndInstall();
-      await relaunch();
-    }
-  }
 
   async function minimize() {
     await appWindow.minimize();

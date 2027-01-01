@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Changelog — LocalInbox</title>
+    <meta
+      name="description"
+      content="What's new in LocalInbox: new features, changes and fixes in every release."
+    />
+    <link rel="canonical" href="https://localinbox.top/changelog/" />
+    <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0e11" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LocalInbox" />
+    <meta property="og:url" content="https://localinbox.top/changelog/" />
+    <meta property="og:title" content="Changelog — LocalInbox" />
+    <meta
+      property="og:description"
+      content="What's new in LocalInbox: new features, changes and fixes in every release."
+    />
+    <meta property="og:image" content="https://localinbox.top/assets/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="LocalInbox: catch every email your app sends. A local inbox window showing captured test emails and an HTML preview."
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Changelog — LocalInbox" />
+    <meta
+      name="twitter:description"
+      content="What's new in LocalInbox: new features, changes and fixes in every release."
+    />
+    <meta name="twitter:image" content="https://localinbox.top/assets/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="LocalInbox: catch every email your app sends. A local inbox window showing captured test emails and an HTML preview."
+    />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/assets/fonts/oxygen-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+
+    <script>
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="LocalInbox home">
+          <svg viewBox="22 22 56 56" aria-hidden="true">
+            <path
+              fill="currentColor"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+              d="M74 26 26 41.5 44 53.6 50 50 46.4 55.2 58 74Z"
+            />
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="5"
+              stroke-linecap="round"
+              d="M28.5 58.5 33 54M30.5 68.5 40.5 58.5M40 70 44.5 65.5"
+            />
+          </svg>
+          LocalInbox
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="/#features">Features</a>
+          <a href="/#setup">Setup</a>
+          <a href="/#download">Download</a>
+          <a href="/#faq">FAQ</a>
+          <a href="/changelog/" aria-current="page">Changelog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="icon-btn" href="https://github.com/MianSaleem/LocalInbox" aria-label="LocalInbox on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+              />
+            </svg>
+          </a>
+          <button class="icon-btn theme-toggle" type="button" aria-label="Switch between light and dark theme">
+            <svg
+              class="moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+            </svg>
+            <svg
+              class="sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section>
+        <div class="wrap">
+          <div class="section-head">
+            <div class="kicker">Changelog</div>
+            <h1>What's new in LocalInbox.</h1>
+            <p>
+              To update, open the app menu and choose <strong>Check for update</strong>, or
+              <a href="/#download">download the latest version</a>.
+            </p>
+          </div>
+          <div class="releases">
+            <article class="release" id="next">
+              <header>
+                <h2><a href="#next">Coming next</a></h2>
+                <span class="tag">Not released yet</span>
+              </header>
+              <div>
+                <h3>New</h3>
+                <ul>
+                  <li>Select several emails in the inbox, or all of them, and delete them together.</li>
+                  <li>Drag the edge of the email list to change its width. Double-click it to go back to the default.</li>
+                  <li>Updates now live in the About window, with download progress and a button to restart when you are ready.</li>
+                </ul>
+                <h3>Fixed</h3>
+                <ul>
+                  <li><strong>Check for update</strong> shows the result on the first click, and tells you if the check fails.</li>
+                  <li>The app can restart itself after an update, and <strong>Quit</strong> in the app menu works.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="release" id="v0.1.25">
+              <header>
+                <h2><a href="#v0.1.25">0.1.25</a></h2>
+                <time datetime="2027-01-01">January 1, 2027</time>
+                <a class="gh" href="https://github.com/MianSaleem/LocalInbox/releases/tag/v0.1.25">View on GitHub</a>
+              </header>
+              <div>
+                <h3>Fixed</h3>
+                <ul>
+                  <li>The <strong>Open</strong> button on attachments opens the file in your default app.</li>
+                  <li>Emails with both inline images and attachments no longer lose their HTML.</li>
+                  <li>Inline images and forwarded emails are kept as attachments instead of being dropped.</li>
+                  <li>An attachment that can't be decoded no longer causes the whole email to be lost.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="release" id="v0.1.24">
+              <header>
+                <h2><a href="#v0.1.24">0.1.24</a></h2>
+                <time datetime="2027-01-01">January 1, 2027</time>
+                <a class="gh" href="https://github.com/MianSaleem/LocalInbox/releases/tag/v0.1.24">View on GitHub</a>
+              </header>
+              <div>
+                <h3>Fixed</h3>
+                <ul>
+                  <li>Emails with attachments are no longer lost. They are saved along with their files.</li>
+                  <li>Attachments with the same name in different emails no longer overwrite each other.</li>
+                  <li>Emails are accepted when an attachment has no file name, or when the text isn't UTF-8.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="release" id="v0.1.23">
+              <header>
+                <h2><a href="#v0.1.23">0.1.23</a></h2>
+                <time datetime="2026-12-08">December 8, 2026</time>
+                <a class="gh" href="https://github.com/MianSaleem/LocalInbox/releases/tag/v0.1.23">View on GitHub</a>
+              </header>
+              <div>
+                <p>The first open-source release, under the new name LocalInbox. It was called MailLocal and Email Testing App before.</p>
+                <h3>Changed</h3>
+                <ul>
+                  <li>Free for everyone, with no account or license key.</li>
+                  <li>Emails and attachments saved by the earlier apps are copied across.</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <svg viewBox="22 22 56 56" aria-hidden="true">
+            <path
+              fill="currentColor"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+              d="M74 26 26 41.5 44 53.6 50 50 46.4 55.2 58 74Z"
+            />
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="5"
+              stroke-linecap="round"
+              d="M28.5 58.5 33 54M30.5 68.5 40.5 58.5M40 70 44.5 65.5"
+            />
+          </svg>
+          LocalInbox
+        </a>
+        <span>© <span data-year>2026</span> <a href="https://tecdiary.com">Tecdiary</a></span>
+        <nav aria-label="Footer">
+          <a href="/changelog/" aria-current="page">Changelog</a>
+          <a href="https://github.com/MianSaleem/LocalInbox">GitHub</a>
+          <a href="https://github.com/MianSaleem/LocalInbox/releases">Releases</a>
+          <a href="https://github.com/MianSaleem/LocalInbox/issues">Report an issue</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>

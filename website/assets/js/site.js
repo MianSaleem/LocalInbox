@@ -3,7 +3,6 @@
   'use strict';
 
   var REPO = 'MianSaleem/LocalInbox';
-  var RELEASES = 'https://github.com/' + REPO + '/releases/latest';
   var API = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   var root = document.documentElement;
 
@@ -176,7 +175,7 @@
       document.querySelectorAll('[data-release-line]').forEach(function (el) {
         el.innerHTML =
           'Latest release <b>v' + esc(version) + '</b>' + (when ? ' · ' + esc(when) : '') +
-          ' · <a href="' + esc(release.html_url || RELEASES) + '">Release notes</a>';
+          ' · <a href="/changelog/#v' + esc(version) + '">What\'s new</a>';
       });
     }
   }
@@ -200,7 +199,6 @@
               JSON.stringify({
                 tag_name: rel.tag_name,
                 published_at: rel.published_at,
-                html_url: rel.html_url,
                 assets: (rel.assets || []).map(function (a) {
                   return { name: a.name, size: a.size, browser_download_url: a.browser_download_url };
                 })

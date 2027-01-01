@@ -3,8 +3,6 @@
   import { exit } from '@tauri-apps/plugin-process';
 
   import { getVersion } from '@tauri-apps/api/app';
-  import { check } from '@tauri-apps/plugin-updater';
-  import { relaunch } from '@tauri-apps/plugin-process';
   import { enable, isEnabled, disable } from '@tauri-apps/plugin-autostart';
 
   import { onMount } from 'svelte';
@@ -12,6 +10,7 @@
   import { scale } from 'svelte/transition';
   import { shortcut } from '@helpers/shortcut';
   import Confirm from '@shared/Confirm.svelte';
+  import UpdateStatus from '@shared/UpdateStatus.svelte';
   import { push, router } from 'svelte-spa-router';
   import { notifications } from '@stores/Notifications';
   import { clickOutside } from '@helpers/clickOutside.js';
@@ -21,11 +20,9 @@
   let about = false;
   let version = $state(null);
   let confirm = false;
-  let updateData = $state(/** @type {{ current?: string, new?: Record<string, any> }} */ ({}));
   let showMenu = $state(false);
   let auto_start = $state(false);
   let empty_inbox = $state(null);
-  let confirmUpdate = $state(false);
   let items = [
     {
       name: 'Inbox',
@@ -97,62 +94,6 @@
 
   async function hideAbout() {
     _state.update(s => ({ ...s, about: false }));
-  }
-
-  async function checkUpdateNow() {
-    showMenu = false;
-    if (updateData.new) {
-      confirmUpdate = true;
-    } else if (updateData.current) {
-      notifications.info('You are using the latest version.');
-      return true;
-    }
-
-    const update = await check();
-    if (update) {
-      updateData.current = await getVersion();
-      updateData.new = { ...update };
-      _state.update(s => ({ ...s, confirmUpdate: true }));
-    } else {
-      notifications.info('You are using the latest version.');
-    }
-
-    // const update = await checkUpdate()
-    //   .then(res => res)
-    //   .catch(error => notifications.error('Error!', error.toString()));
-    // if (update && update.shouldUpdate) {
-    //   updateData.current = await getVersion();
-    //   updateData.new = { ...update.manifest };
-    //   confirmUpdate = true;
-    // } else if (update) {
-    //   notifications.info('You are using the latest version.');
-    // }
-  }
-
-  async function installUpdateNow() {
-    confirmUpdate = false;
-    let downloaded = 0;
-    let contentLength = 0;
-    notifications.info('Downloading the latest version & update will start once download completed.');
-    const update = await check();
-    await update.downloadAndInstall(event => {
-      switch (event.event) {
-        case 'Started':
-          contentLength = event.data.contentLength;
-          console.log(`started downloading ${event.data.contentLength} bytes`);
-          break;
-        case 'Progress':
-          downloaded += event.data.chunkLength;
-          console.log(`downloaded ${downloaded} from ${contentLength}`);
-          break;
-        case 'Finished':
-          notifications.info('Download completed & updating now.');
-          console.log('download finished');
-          break;
-      }
-    });
-
-    await relaunch();
   }
 
   async function close() {
@@ -295,7 +236,7 @@
         </button>
         <button
           type="button"
-          onclick={() => checkUpdateNow()}
+          onclick={() => showAbout()}
           class="w-full text-left text-gray-700 flex items-center px-4 py-1.5 text-sm hover:bg-gray-200 hover:text-black"
         >
           <svg
@@ -359,37 +300,6 @@
   {/if}
 </div>
 
-{#if confirmUpdate}
-  <Modal onclose={() => (confirmUpdate = false)} maxWidth="max-w-xs" closeable={true} backdrop={true}>
-    <div class="-mt-2 mb-4">
-      <h4 class="text-lg font-bold mb-2">Update available</h4>
-      <p class="text-sm mb-2">
-        You are using older version <code class="text-black text-xs font-bold">{updateData.current}</code>, a new version
-        <code class="text-black text-xs font-bold">{updateData.new.version}</code> is available.
-      </p>
-      <p class="text-sm mb-2">Do you want to install update now?</p>
-    </div>
-    {#snippet footer()}
-      <div class="flex flex-row-reverse">
-        <button
-          type="button"
-          onclick={() => installUpdateNow()}
-          class="inline-flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-blue-600 font-bold text-white hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-blue-300 ml-3 w-auto text-sm"
-        >
-          Yes, install now
-        </button>
-        <button
-          type="button"
-          onclick={() => (confirmUpdate = false)}
-          class="inline-flex justify-center rounded-md border border-gray-300 shadow-xs print:shadow-none px-4 py-2 bg-white print:dark:bg-white font-bold text-gray-700 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-blue-300 mt-0 w-auto text-sm"
-        >
-          No
-        </button>
-      </div>
-    {/snippet}
-  </Modal>
-{/if}
-
 {#if $_state.about}
   <Modal onclose={() => hideAbout()} maxWidth="max-w-[280px]" closeable={true} backdrop={true}>
     <div class="-mt-2">
@@ -409,6 +319,11 @@
       <pre class="text-sm text-center"><span class="bg-gray-200 px-4 py-2 rounded-md"
           >Version: <span class="font-bold">{version}</span></span
         ></pre>
+
+      <!-- Checks for updates when the modal opens -->
+      <div class="mt-6">
+        <UpdateStatus />
+      </div>
 
       <div class="text-sm mt-6 text-center">
         <p class="text-sm mb-2">By <span class="font-bold">Tecdiary IT Solutions</span></p>
